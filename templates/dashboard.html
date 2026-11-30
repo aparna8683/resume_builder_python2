@@ -6,18 +6,18 @@
   <div class="dash-header">
     <div>
       <h1>Welcome, {{ user.name }}</h1>
-      <p class="muted">Create a new resume, import existing text, or edit your saved resumes.</p>
+      <p class="muted">Create a new resume, import an existing PDF, or edit your saved resumes.</p>
     </div>
   </div>
 
   {% if message %}
-    <div class="alert alert-info">{{ message }}</div>
+    <div class="alert {% if message_type == 'error' %}alert-error{% else %}alert-info{% endif %}" role="status">{{ message }}</div>
   {% endif %}
 
   <div class="cards-2 mb-lg">
     <form method="post" action="/dashboard" class="card stack">
       <input type="hidden" name="action" value="create" />
-      <h3>Create Blank Resume</h3>
+      <h3>Create New Resume</h3>
       <label class="field">
         <span>Resume Title</span>
         <input type="text" name="title" placeholder="Software Engineer Resume" maxlength="120" />
@@ -25,26 +25,37 @@
       <button type="submit" class="btn btn-primary">Create Resume</button>
     </form>
 
-    <form method="post" action="/dashboard" class="card stack">
+    <form method="post" action="/dashboard" class="card stack" enctype="multipart/form-data">
       <input type="hidden" name="action" value="upload" />
-      <h3>Import &amp; Parse Resume Text</h3>
+      <h3>AI Resume Importer</h3>
       <label class="field">
-        <span>Title</span>
-        <input type="text" name="title" placeholder="Imported Resume" maxlength="120" required />
+        <span>Resume Title</span>
+        <input type="text" name="title" placeholder="Imported Software Engineer Resume" maxlength="120" required />
       </label>
       <label class="field">
-        <span>Paste Resume Text</span>
-        <textarea name="resume_text" rows="3" placeholder="Paste your CV text (name, email, skills, summary)..." required></textarea>
+        <span>Select PDF File</span>
+        <input type="file" name="resume_pdf" accept="application/pdf,.pdf" />
       </label>
-      <button type="submit" class="btn btn-outline">Parse &amp; Create</button>
+      <p class="muted small">PDF only, maximum 10 MB. Text-based PDFs are supported; scanned PDFs require OCR and are not parsed here.</p>
+      <details>
+        <summary>Or paste resume text</summary>
+        <label class="field">
+          <span>Resume Text</span>
+          <textarea name="resume_text" rows="4" maxlength="30000" placeholder="Paste resume text here..."></textarea>
+        </label>
+      </details>
+      <button type="submit" class="btn btn-outline">Upload &amp; Parse</button>
     </form>
   </div>
 
-  <h2 class="mb-sm">Your Resumes ({{ resumes | length }})</h2>
+  <div class="row-between mb-sm">
+    <h2>Your Resumes ({{ resumes | length }})</h2>
+    <label class="field search-field"><span class="sr-only">Search resumes</span><input id="resume-search" type="search" placeholder="Search resumes..." /></label>
+  </div>
   {% if resumes %}
-    <div class="resume-grid">
+    <div class="resume-grid" id="resume-grid">
       {% for item in resumes %}
-        <div class="card resume-card" style="border-top: 4px solid {{ item.accent_color }};">
+        <div class="card resume-card" data-resume-title="{{ item.title|lower }}" style="border-top: 4px solid {{ item.accent_color }};">
           <div class="resume-card-top">
             <div>
               <h3>{{ item.title }}</h3>
@@ -59,7 +70,7 @@
               <input type="hidden" name="resume_id" value="{{ item._id }}" />
               <button type="submit" class="btn btn-outline btn-sm">Duplicate</button>
             </form>
-            <form method="post" action="/dashboard" class="inline-form">
+            <form method="post" action="/dashboard" class="inline-form" onsubmit="return confirm('Delete this resume? This cannot be undone.');">
               <input type="hidden" name="action" value="delete" />
               <input type="hidden" name="resume_id" value="{{ item._id }}" />
               <button type="submit" class="btn btn-danger btn-sm">Delete</button>
@@ -72,4 +83,16 @@
     <div class="card muted">No resumes yet. Create your first resume above!</div>
   {% endif %}
 </div>
+<script>
+(() => {
+  const field = document.getElementById('resume-search');
+  if (!field) return;
+  field.addEventListener('input', () => {
+    const query = field.value.trim().toLowerCase();
+    document.querySelectorAll('[data-resume-title]').forEach(card => {
+      card.hidden = !card.dataset.resumeTitle.includes(query);
+    });
+  });
+})();
+</script>
 {% endblock %}
