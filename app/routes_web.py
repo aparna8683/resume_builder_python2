@@ -13,6 +13,7 @@ from starlette.routing import Route
 from starlette.templating import Jinja2Templates
 
 from app import ai_service, auth, config, database
+from app.pdf_import import PDFImportError, extract_resume_text
 from app.validation import ALLOWED_TEMPLATES, EMAIL_RE, HEX_COLOR_RE
 
 templates = Jinja2Templates(directory=str(config.BASE_DIR / "templates"))
@@ -112,6 +113,7 @@ async def dashboard_page(request: Request) -> Response:
         return RedirectResponse("/login", status_code=303)
 
     message = request.query_params.get("msg", "")
+    message_type = "info"
     if request.method == "POST":
         form = await request.form()
         action = str(form.get("action", ""))
@@ -119,10 +121,24 @@ async def dashboard_page(request: Request) -> Response:
             title = str(form.get("title", "")).strip()[:120] or "Untitled Resume"
             resume = database.create_resume(user["_id"], title=title, db_path=config.DB_PATH)
             return RedirectResponse(f"/builder/{resume['_id']}", status_code=303)
+
         if action == "upload":
             title = str(form.get("title", "")).strip()[:120] or "Imported Resume"
             resume_text = str(form.get("resume_text", "")).strip()
-            if resume_text:
+            pdf_file = form.get("resume_pdf")
+
+            if pdf_file is not None and hasattr(pdf_file, "read") and getattr(pdf_file, "filename", ""):
+                try:
+                    pdf_bytes = await pdf_file.read()
+                    resume_text = extract_resume_text(str(pdf_file.filename), pdf_bytes)
+                except PDFImportError as exc:
+                    message = str(exc)
+                    message_type = "error"
+                except Exception:
+                    message = "The PDF upload could not be processed. Please try again."
+                    message_type = "error"
+
+            if resume_text and not message:
                 parsed = await ai_service.parse_resume_text(resume_text[:30000])
                 resume = database.create_resume(
                     user["_id"],
@@ -131,21 +147,27 @@ async def dashboard_page(request: Request) -> Response:
                     db_path=config.DB_PATH,
                 )
                 return RedirectResponse(f"/builder/{resume['_id']}", status_code=303)
-            message = "Please paste resume text to import."
+            if not message:
+                message = "Choose a PDF file or paste resume text to import."
+                message_type = "error"
+
         elif action == "duplicate":
             resume_id = str(form.get("resume_id", ""))
-            database.duplicate_resume(resume_id, user["_id"], db_path=config.DB_PATH)
-            return RedirectResponse("/dashboard?msg=Resume+duplicated", status_code=303)
+            duplicate = database.duplicate_resume(resume_id, user["_id"], db_path=config.DB_PATH)
+            message = "Resume duplicated." if duplicate else "Resume not found."
+            return RedirectResponse(f"/dashboard?msg={message.replace(' ', '+')}", status_code=303)
+
         elif action == "delete":
             resume_id = str(form.get("resume_id", ""))
-            database.delete_resume(resume_id, user["_id"], db_path=config.DB_PATH)
-            return RedirectResponse("/dashboard?msg=Resume+deleted", status_code=303)
+            deleted = database.delete_resume(resume_id, user["_id"], db_path=config.DB_PATH)
+            message = "Resume deleted." if deleted else "Resume not found."
+            return RedirectResponse(f"/dashboard?msg={message.replace(' ', '+')}", status_code=303)
 
     resumes = database.list_user_resumes(user["_id"], db_path=config.DB_PATH)
     return templates.TemplateResponse(
         request,
         "dashboard.html",
-        {"user": user, "resumes": resumes, "message": message},
+        {"user": user, "resumes": resumes, "message": message, "message_type": message_type},
     )
 
 
@@ -189,7 +211,7 @@ async def builder_page(request: Request) -> Response:
         return RedirectResponse("/dashboard?msg=Resume+not+found", status_code=303)
 
     status_msg = ""
-
+    status_type = "info"
     if request.method == "POST":
         form = await request.form()
         action = str(form.get("action", "save"))
@@ -216,13 +238,21 @@ async def builder_page(request: Request) -> Response:
 
         image_file = form.get("image")
         if image_file is not None and hasattr(image_file, "read") and getattr(image_file, "filename", ""):
-            config.UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-            ext = Path(image_file.filename).suffix.lower() or ".png"
-            if ext not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
-                ext = ".png"
-            filename = f"{uuid.uuid4().hex}{ext}"
-            (config.UPLOADS_DIR / filename).write_bytes(await image_file.read())
-            personal_info["image"] = f"/uploads/{filename}"
+            image_bytes = await image_file.read()
+            if len(image_bytes) > 5 * 1024 * 1024:
+                status_msg = "Profile images must be 5 MB or smaller."
+                status_type = "error"
+            elif not image_bytes.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"RIFF")):
+                status_msg = "Please upload a valid PNG, JPEG, or WEBP image."
+                status_type = "error"
+            else:
+                config.UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+                ext = Path(image_file.filename).suffix.lower() or ".png"
+                if ext not in {".png", ".jpg", ".jpeg", ".webp"}:
+                    ext = ".png"
+                filename = f"{uuid.uuid4().hex}{ext}"
+                (config.UPLOADS_DIR / filename).write_bytes(image_bytes)
+                personal_info["image"] = f"/uploads/{filename}"
 
         summary = str(form.get("professional_summary", "")).strip()
         skills_raw = str(form.get("skills_text", ""))
@@ -238,11 +268,7 @@ async def builder_page(request: Request) -> Response:
             "edu",
             ["institution", "degree", "field", "gpa", "graduation_date"],
         )
-        projects = _collect_indexed_entries(
-            form,
-            "proj",
-            ["name", "type", "description"],
-        )
+        projects = _collect_indexed_entries(form, "proj", ["name", "type", "description"])
 
         if action == "add_experience":
             experience.append({"company": "", "position": "", "start_date": "", "end_date": "", "description": "", "is_current": False})
@@ -259,6 +285,7 @@ async def builder_page(request: Request) -> Response:
                 status_msg = "Professional summary enhanced."
             else:
                 status_msg = "Write a draft summary first before enhancing."
+                status_type = "error"
         elif action.startswith("enhance_exp_"):
             idx_str = action.removeprefix("enhance_exp_")
             if idx_str.isdigit():
@@ -270,6 +297,9 @@ async def builder_page(request: Request) -> Response:
                         company=experience[idx]["company"],
                     )
                     status_msg = f"Enhanced job description #{idx + 1}."
+                else:
+                    status_msg = "Add responsibility text before enhancing."
+                    status_type = "error"
         else:
             status_msg = "Resume saved."
 
@@ -300,6 +330,7 @@ async def builder_page(request: Request) -> Response:
             "templates_list": TEMPLATE_OPTIONS,
             "colors": COLOR_OPTIONS,
             "status_msg": status_msg,
+            "status_type": status_type,
         },
     )
 
