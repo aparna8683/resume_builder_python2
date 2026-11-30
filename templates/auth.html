@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'register' %}Create Account{% else %}Sign In{% endif %} — Resume Builder{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+  <div class="card auth-card">
+    <div class="auth-tabs">
+      <a href="/login" class="auth-tab {% if mode != 'register' %}active{% endif %}">Sign In</a>
+      <a href="/register?mode=register" class="auth-tab {% if mode == 'register' %}active{% endif %}">Create Account</a>
+    </div>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{% if mode == 'register' %}/register{% else %}/login{% endif %}" class="stack">
+      <input type="hidden" name="action" value="{% if mode == 'register' %}register{% else %}login{% endif %}" />
+
+      {% if mode == 'register' %}
+        <label class="field">
+          <span>Full Name</span>
+          <input type="text" name="name" required maxlength="100" placeholder="Alex Smith" />
+        </label>
+      {% endif %}
+
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="email" required maxlength="254" placeholder="alex@example.com" />
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" required minlength="8" maxlength="128" placeholder="Minimum 8 characters" />
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-full">
+        {% if mode == 'register' %}Create Account{% else %}Sign In{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

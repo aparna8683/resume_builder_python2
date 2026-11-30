@@ -1,0 +1,154 @@
+{% set p = resume.personal_info %}
+<article class="resume-sheet tpl-{{ resume.template }}" style="--accent: {{ resume.accent_color }};">
+  {% if resume.template == 'minimal-image' %}
+    <div class="tpl-sidebar-layout">
+      <aside class="tpl-sidebar">
+        {% if p.image %}
+          <img src="{{ p.image }}" alt="Profile" class="resume-avatar" />
+        {% endif %}
+        <h2 class="resume-name">{{ p.full_name or "Your Name" }}</h2>
+        {% if p.profession %}<p class="resume-role">{{ p.profession }}</p>{% endif %}
+        <div class="sidebar-block">
+          <h4>Contact</h4>
+          {% if p.email %}<div>{{ p.email }}</div>{% endif %}
+          {% if p.phone %}<div>{{ p.phone }}</div>{% endif %}
+          {% if p.location %}<div>{{ p.location }}</div>{% endif %}
+          {% if p.linkedin %}<div>{{ p.linkedin }}</div>{% endif %}
+          {% if p.website %}<div>{{ p.website }}</div>{% endif %}
+        </div>
+        {% if resume.skills %}
+          <div class="sidebar-block">
+            <h4>Skills</h4>
+            <div class="skill-tags">
+              {% for s in resume.skills %}
+                <span class="skill-tag">{{ s }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </aside>
+      <div class="tpl-main">
+        {% if resume.professional_summary %}
+          <section class="r-sec">
+            <h3>Summary</h3>
+            <p>{{ resume.professional_summary }}</p>
+          </section>
+        {% endif %}
+        {% if resume.experience %}
+          <section class="r-sec">
+            <h3>Experience</h3>
+            {% for exp in resume.experience %}
+              <div class="r-item">
+                <div class="r-item-head">
+                  <strong>{{ exp.position or "Role" }}</strong>
+                  <span>{{ exp.start_date }}{% if exp.start_date and (exp.end_date or exp.is_current) %} – {% endif %}{% if exp.is_current %}Present{% else %}{{ exp.end_date }}{% endif %}</span>
+                </div>
+                <div class="r-sub">{{ exp.company }}</div>
+                {% if exp.description %}<p class="r-desc">{{ exp.description }}</p>{% endif %}
+              </div>
+            {% endfor %}
+          </section>
+        {% endif %}
+        {% if resume.project %}
+          <section class="r-sec">
+            <h3>Projects</h3>
+            {% for proj in resume.project %}
+              <div class="r-item">
+                <div class="r-item-head"><strong>{{ proj.name or "Project" }}</strong><span>{{ proj.type }}</span></div>
+                {% if proj.description %}<p class="r-desc">{{ proj.description }}</p>{% endif %}
+              </div>
+            {% endfor %}
+          </section>
+        {% endif %}
+        {% if resume.education %}
+          <section class="r-sec">
+            <h3>Education</h3>
+            {% for edu in resume.education %}
+              <div class="r-item">
+                <div class="r-item-head"><strong>{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</strong><span>{{ edu.graduation_date }}</span></div>
+                <div class="r-sub">{{ edu.institution }}{% if edu.gpa %} · GPA: {{ edu.gpa }}{% endif %}</div>
+              </div>
+            {% endfor %}
+          </section>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <header class="r-header">
+      <div>
+        <h2 class="resume-name">{{ p.full_name or "Your Name" }}</h2>
+        {% if p.profession %}<p class="resume-role">{{ p.profession }}</p>{% endif %}
+      </div>
+      <div class="r-contact">
+        {% if p.email %}<span>{{ p.email }}</span>{% endif %}
+        {% if p.phone %}<span>{{ p.phone }}</span>{% endif %}
+        {% if p.location %}<span>{{ p.location }}</span>{% endif %}
+        {% if p.linkedin %}<span>{{ p.linkedin }}</span>{% endif %}
+        {% if p.website %}<span>{{ p.website }}</span>{% endif %}
+      </div>
+    </header>
+
+    {% if resume.professional_summary %}
+      <section class="r-sec">
+        <h3>Professional Summary</h3>
+        <p>{{ resume.professional_summary }}</p>
+      </section>
+    {% endif %}
+
+    {% if resume.experience %}
+      <section class="r-sec">
+        <h3>Experience</h3>
+        {% for exp in resume.experience %}
+          <div class="r-item">
+            <div class="r-item-head">
+              <strong>{{ exp.position or "Role" }}{% if exp.company %} · {{ exp.company }}{% endif %}</strong>
+              <span>{{ exp.start_date }}{% if exp.start_date and (exp.end_date or exp.is_current) %} – {% endif %}{% if exp.is_current %}Present{% else %}{{ exp.end_date }}{% endif %}</span>
+            </div>
+            {% if exp.description %}<p class="r-desc">{{ exp.description }}</p>{% endif %}
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% if resume.project %}
+      <section class="r-sec">
+        <h3>Projects</h3>
+        {% for proj in resume.project %}
+          <div class="r-item">
+            <div class="r-item-head">
+              <strong>{{ proj.name or "Project" }}</strong>
+              <span>{{ proj.type }}</span>
+            </div>
+            {% if proj.description %}<p class="r-desc">{{ proj.description }}</p>{% endif %}
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% if resume.education %}
+      <section class="r-sec">
+        <h3>Education</h3>
+        {% for edu in resume.education %}
+          <div class="r-item">
+            <div class="r-item-head">
+              <strong>{{ edu.institution or "Institution" }}</strong>
+              <span>{{ edu.graduation_date }}</span>
+            </div>
+            <div class="r-sub">{{ edu.degree }}{% if edu.field %} · {{ edu.field }}{% endif %}{% if edu.gpa %} · GPA: {{ edu.gpa }}{% endif %}</div>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% if resume.skills %}
+      <section class="r-sec">
+        <h3>Skills</h3>
+        <div class="skill-tags">
+          {% for s in resume.skills %}
+            <span class="skill-tag">{{ s }}</span>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  {% endif %}
+</article>

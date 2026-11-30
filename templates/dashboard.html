@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Resume Builder{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <div class="dash-header">
+    <div>
+      <h1>Welcome, {{ user.name }}</h1>
+      <p class="muted">Create a new resume, import existing text, or edit your saved resumes.</p>
+    </div>
+  </div>
+
+  {% if message %}
+    <div class="alert alert-info">{{ message }}</div>
+  {% endif %}
+
+  <div class="cards-2 mb-lg">
+    <form method="post" action="/dashboard" class="card stack">
+      <input type="hidden" name="action" value="create" />
+      <h3>Create Blank Resume</h3>
+      <label class="field">
+        <span>Resume Title</span>
+        <input type="text" name="title" placeholder="Software Engineer Resume" maxlength="120" />
+      </label>
+      <button type="submit" class="btn btn-primary">Create Resume</button>
+    </form>
+
+    <form method="post" action="/dashboard" class="card stack">
+      <input type="hidden" name="action" value="upload" />
+      <h3>Import &amp; Parse Resume Text</h3>
+      <label class="field">
+        <span>Title</span>
+        <input type="text" name="title" placeholder="Imported Resume" maxlength="120" required />
+      </label>
+      <label class="field">
+        <span>Paste Resume Text</span>
+        <textarea name="resume_text" rows="3" placeholder="Paste your CV text (name, email, skills, summary)..." required></textarea>
+      </label>
+      <button type="submit" class="btn btn-outline">Parse &amp; Create</button>
+    </form>
+  </div>
+
+  <h2 class="mb-sm">Your Resumes ({{ resumes | length }})</h2>
+  {% if resumes %}
+    <div class="resume-grid">
+      {% for item in resumes %}
+        <div class="card resume-card" style="border-top: 4px solid {{ item.accent_color }};">
+          <div class="resume-card-top">
+            <div>
+              <h3>{{ item.title }}</h3>
+              <p class="muted small">Template: <code>{{ item.template }}</code> · {% if item.public %}Public{% else %}Private{% endif %}</p>
+            </div>
+          </div>
+          <div class="resume-card-actions">
+            <a href="/builder/{{ item._id }}" class="btn btn-primary btn-sm">Edit</a>
+            <a href="/preview/{{ item._id }}" class="btn btn-outline btn-sm">Preview</a>
+            <form method="post" action="/dashboard" class="inline-form">
+              <input type="hidden" name="action" value="duplicate" />
+              <input type="hidden" name="resume_id" value="{{ item._id }}" />
+              <button type="submit" class="btn btn-outline btn-sm">Duplicate</button>
+            </form>
+            <form method="post" action="/dashboard" class="inline-form">
+              <input type="hidden" name="action" value="delete" />
+              <input type="hidden" name="resume_id" value="{{ item._id }}" />
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card muted">No resumes yet. Create your first resume above!</div>
+  {% endif %}
+</div>
+{% endblock %}

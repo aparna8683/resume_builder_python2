@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}{{ resume.title }} — Builder{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <div class="builder-topbar no-print">
+    <div class="builder-topbar-left">
+      <a href="/dashboard" class="btn btn-outline btn-sm">&larr; Dashboard</a>
+      <span class="muted small">Editing: <strong>{{ resume.title }}</strong></span>
+    </div>
+    <div class="builder-topbar-right">
+      <a href="/preview/{{ resume._id }}" class="btn btn-outline btn-sm" target="_blank">Public Preview</a>
+      <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">Export PDF</button>
+    </div>
+  </div>
+
+  {% if status_msg %}
+    <div class="alert alert-info no-print">{{ status_msg }}</div>
+  {% endif %}
+
+  <div class="builder-grid">
+    <form method="post" action="/builder/{{ resume._id }}" enctype="multipart/form-data" class="card stack no-print">
+      <div class="row-between">
+        <h2>Resume Settings</h2>
+        <button type="submit" name="action" value="save" class="btn btn-primary btn-sm">Save Changes</button>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Resume Title</span>
+          <input type="text" name="title" value="{{ resume.title }}" maxlength="120" required />
+        </label>
+        <label class="field">
+          <span>Template</span>
+          <select name="template">
+            {% for tpl in templates_list %}
+              <option value="{{ tpl.id }}" {% if resume.template == tpl.id %}selected{% endif %}>{{ tpl.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Accent Color</span>
+          <select name="accent_color">
+            {% for c in colors %}
+              <option value="{{ c.value }}" {% if resume.accent_color == c.value %}selected{% endif %}>{{ c.name }} ({{ c.value }})</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="checkbox-field">
+          <input type="checkbox" name="public" {% if resume.public %}checked{% endif %} />
+          <span>Make resume public (shareable link)</span>
+        </label>
+      </div>
+
+      <hr class="divider" />
+      <h3>Personal Information</h3>
+      <div class="grid-2">
+        <label class="field"><span>Full Name</span><input type="text" name="full_name" value="{{ resume.personal_info.full_name }}" /></label>
+        <label class="field"><span>Profession</span><input type="text" name="profession" value="{{ resume.personal_info.profession }}" /></label>
+        <label class="field"><span>Email</span><input type="email" name="email" value="{{ resume.personal_info.email }}" /></label>
+        <label class="field"><span>Phone</span><input type="text" name="phone" value="{{ resume.personal_info.phone }}" /></label>
+        <label class="field"><span>Location</span><input type="text" name="location" value="{{ resume.personal_info.location }}" /></label>
+        <label class="field"><span>LinkedIn</span><input type="text" name="linkedin" value="{{ resume.personal_info.linkedin }}" /></label>
+        <label class="field"><span>Website</span><input type="text" name="website" value="{{ resume.personal_info.website }}" /></label>
+        <label class="field"><span>Profile Image (for Executive Portrait)</span><input type="file" name="image" accept="image/*" /></label>
+      </div>
+
+      <hr class="divider" />
+      <div class="row-between">
+        <h3>Professional Summary</h3>
+        <button type="submit" name="action" value="enhance_summary" class="btn btn-outline btn-sm">AI Enhance Summary</button>
+      </div>
+      <textarea name="professional_summary" rows="4" maxlength="5000" placeholder="Summarize your experience and impact...">{{ resume.professional_summary }}</textarea>
+
+      <hr class="divider" />
+      <div class="row-between">
+        <h3>Experience</h3>
+        <button type="submit" name="action" value="add_experience" class="btn btn-outline btn-sm">+ Add Experience</button>
+      </div>
+      {% for exp in resume.experience %}
+        {% set idx = loop.index0 %}
+        <div class="subcard stack">
+          <div class="grid-2">
+            <label class="field"><span>Company</span><input type="text" name="exp_company_{{ idx }}" value="{{ exp.company }}" /></label>
+            <label class="field"><span>Position</span><input type="text" name="exp_position_{{ idx }}" value="{{ exp.position }}" /></label>
+            <label class="field"><span>Start Date</span><input type="text" name="exp_start_date_{{ idx }}" value="{{ exp.start_date }}" placeholder="2023-06" /></label>
+            <label class="field"><span>End Date</span><input type="text" name="exp_end_date_{{ idx }}" value="{{ exp.end_date }}" placeholder="2025-05" /></label>
+          </div>
+          <label class="checkbox-field">
+            <input type="checkbox" name="exp_is_current_{{ idx }}" {% if exp.is_current %}checked{% endif %} />
+            <span>Currently working here</span>
+          </label>
+          <div class="row-between">
+            <span class="small muted">Responsibilities</span>
+            <button type="submit" name="action" value="enhance_exp_{{ idx }}" class="btn btn-outline btn-sm">AI Enhance Bullets</button>
+          </div>
+          <textarea name="exp_description_{{ idx }}" rows="3">{{ exp.description }}</textarea>
+          <label class="checkbox-field small danger-text">
+            <input type="checkbox" name="exp_remove_{{ idx }}" value="1" />
+            <span>Remove this experience entry on save</span>
+          </label>
+        </div>
+      {% endfor %}
+
+      <hr class="divider" />
+      <div class="row-between">
+        <h3>Projects</h3>
+        <button type="submit" name="action" value="add_project" class="btn btn-outline btn-sm">+ Add Project</button>
+      </div>
+      {% for proj in resume.project %}
+        {% set idx = loop.index0 %}
+        <div class="subcard stack">
+          <div class="grid-2">
+            <label class="field"><span>Project Name</span><input type="text" name="proj_name_{{ idx }}" value="{{ proj.name }}" /></label>
+            <label class="field"><span>Type</span><input type="text" name="proj_type_{{ idx }}" value="{{ proj.type }}" placeholder="Web Application" /></label>
+          </div>
+          <textarea name="proj_description_{{ idx }}" rows="2" placeholder="Describe the project...">{{ proj.description }}</textarea>
+          <label class="checkbox-field small danger-text">
+            <input type="checkbox" name="proj_remove_{{ idx }}" value="1" />
+            <span>Remove this project entry on save</span>
+          </label>
+        </div>
+      {% endfor %}
+
+      <hr class="divider" />
+      <div class="row-between">
+        <h3>Education</h3>
+        <button type="submit" name="action" value="add_education" class="btn btn-outline btn-sm">+ Add Education</button>
+      </div>
+      {% for edu in resume.education %}
+        {% set idx = loop.index0 %}
+        <div class="subcard stack">
+          <div class="grid-2">
+            <label class="field"><span>Institution</span><input type="text" name="edu_institution_{{ idx }}" value="{{ edu.institution }}" /></label>
+            <label class="field"><span>Degree</span><input type="text" name="edu_degree_{{ idx }}" value="{{ edu.degree }}" /></label>
+            <label class="field"><span>Field of Study</span><input type="text" name="edu_field_{{ idx }}" value="{{ edu.field }}" /></label>
+            <label class="field"><span>Graduation Date</span><input type="text" name="edu_graduation_date_{{ idx }}" value="{{ edu.graduation_date }}" /></label>
+            <label class="field"><span>GPA</span><input type="text" name="edu_gpa_{{ idx }}" value="{{ edu.gpa }}" /></label>
+          </div>
+          <label class="checkbox-field small danger-text">
+            <input type="checkbox" name="edu_remove_{{ idx }}" value="1" />
+            <span>Remove this education entry on save</span>
+          </label>
+        </div>
+      {% endfor %}
+
+      <hr class="divider" />
+      <label class="field">
+        <span>Skills (comma-separated)</span>
+        <input type="text" name="skills_text" value="{{ resume.skills | join(', ') }}" placeholder="Python, FastAPI, SQL, Docker, React" />
+      </label>
+
+      <button type="submit" name="action" value="save" class="btn btn-primary btn-full">Save Resume</button>
+    </form>
+
+    <div class="preview-pane">
+      {% include "resume_partial.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}

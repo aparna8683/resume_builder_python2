@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{% if resume %}{{ resume.title }} — Preview{% else %}Resume Not Found{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container section">
+  {% if resume %}
+    <div class="builder-topbar no-print">
+      <a href="/dashboard" class="btn btn-outline btn-sm">&larr; Back</a>
+      <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">Download / Print PDF</button>
+    </div>
+    <div class="preview-solo">
+      {% include "resume_partial.html" %}
+    </div>
+  {% else %}
+    <div class="card">
+      <h2>Resume not found or set to private</h2>
+      <p class="muted">Ask the owner to enable public sharing in the Resume Builder.</p>
+      <a href="/" class="btn btn-primary btn-sm">Go Home</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Resume Builder (Python) — ATS-Ready Resumes{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="pill">100% Python Backend &amp; Server-Rendered UI</span>
+      <h1>Build clean, ATS-ready resumes locally in minutes.</h1>
+      <p class="lead">
+        Full Python implementation of the Resume Builder platform: JWT authentication, SQLite storage,
+        4 layout templates, 10 accent colors, AI summary &amp; bullet enhancement, public sharing links,
+        and print-to-PDF export.
+      </p>
+      <div class="hero-actions">
+        {% if user %}
+          <a href="/dashboard" class="btn btn-primary">Open Dashboard</a>
+        {% else %}
+          <a href="/register?mode=register" class="btn btn-primary">Create Free Account</a>
+          <a href="/login" class="btn btn-outline">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card feature-summary">
+      <h3>Included Templates</h3>
+      <ul class="template-list">
+        {% for tpl in templates_list %}
+          <li><strong>{{ tpl.name }}</strong> (<code>{{ tpl.id }}</code>)</li>
+        {% endfor %}
+      </ul>
+      <h3>Accent Palette</h3>
+      <div class="swatch-row">
+        {% for c in colors %}
+          <span class="swatch" title="{{ c.name }}" style="background: {{ c.value }};"></span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="cards-3">
+    <div class="card">
+      <h3>AI Text Enhancement</h3>
+      <p>Polish professional summaries and job responsibilities via Gemini/OpenAI or built-in offline Python fallbacks.</p>
+    </div>
+    <div class="card">
+      <h3>Instant Resume Parser</h3>
+      <p>Paste raw resume text on your dashboard to automatically extract contact info, skills, and summary.</p>
+    </div>
+    <div class="card">
+      <h3>Share &amp; Export PDF</h3>
+      <p>Toggle public visibility for a shareable <code>/preview/&lt;id&gt;</code> URL or print directly to PDF.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

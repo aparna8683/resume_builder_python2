@@ -1,0 +1,29 @@
+column_name,data_type,sample_value_1,sample_value_2,sample_value_3,nullable,description_fill_in
+resume_id,object,R0001,R0002,R0003,No,Unique synthetic identifier for each resume record.
+user_id,object,U0001,U0002,U0003,No,Unique synthetic identifier of the resume owner.
+resume_title,object,Priya's Backend Developer Resume,Aditya's Computer Science Student Resume,Ishita's Frontend Developer Resume,No,User-assigned resume document title.
+is_public,int64,1,0,0,No,"Binary visibility flag (1 = public shareable link, 0 = private)."
+template,object,classic,minimal,minimal-image,No,"Selected resume layout template (classic, modern, minimal, minimal-image)."
+accent_color,object,#991B1B,#1E293B,#D97706,No,Hex accent color code selected in the builder.
+full_name,object,Priya Sharma,Aditya Sharma,Ishita Mehta,No,Candidate full name stored in personal_info.
+profession,object,Backend Developer,Computer Science Student,Frontend Developer,No,Target job title or professional headline.
+email,object,priya.sharma1@example.com,aditya.sharma2@example.com,ishita.mehta3@example.com,No,Synthetic contact email address.
+location,object,"Noida, India","Ghaziabad, India","Bengaluru, India",No,Candidate city and country.
+linkedin_url,object,https://www.linkedin.com/in/priya.sharma1,https://www.linkedin.com/in/aditya.sharma2,https://www.linkedin.com/in/ishita.mehta3,No,Profile URL on LinkedIn.
+website_url,object,https://priyasharma1.dev,https://adityasharma2.dev,https://ishitamehta3.dev,No,Personal portfolio or website URL.
+professional_summary,object,"Results-driven Backend Developer experienced in NumPy, Tailwind CSS, Starlette with a focus on clean architecture, reliability, and measurable delivery.","Results-driven Computer Science Student experienced in CSS, SQL, HTML with a focus on clean architecture, reliability, and measurable delivery.","Results-driven Frontend Developer experienced in JavaScript, Docker, HTML with a focus on clean architecture, reliability, and measurable delivery.",No,Candidate professional summary paragraph.
+skills,object,NumPy|Tailwind CSS|Starlette|Python|FastAPI,CSS|SQL|HTML|PyTorch|JavaScript,JavaScript|Docker|HTML|PostgreSQL|PyTorch|Pandas|MongoDB|Node.js,No,Pipe-separated (|) list of technical and professional skills.
+experience_company,object,PixelForge Studio,Infinitum Digital,CloudCraft Labs,No,Representative employer name from experience section.
+experience_position,object,Backend Developer,Computer Science Student,Frontend Developer,No,Job title held in the representative experience entry.
+experience_start_date,object,2024-09,2021-02,2019-04,No,Start month of experience in YYYY-MM format.
+experience_end_date,object,Present,2020-04,2022-09,No,End month in YYYY-MM format or 'Present' when current.
+experience_is_current,int64,1,1,0,No,"Binary flag indicating active role (1 = current, 0 = past)."
+experience_description,object,"Designed and delivered scalable modules using NumPy and Tailwind CSS, improving maintainability and API throughput.","Designed and delivered scalable modules using CSS and SQL, improving maintainability and API throughput.","Designed and delivered scalable modules using JavaScript and Docker, improving maintainability and API throughput.",No,Summary of responsibilities and achievements for the role.
+project_name,object,NumPy Resume Analytics Suite,CSS Resume Analytics Suite,JavaScript Resume Analytics Suite,No,Representative project title.
+project_type,object,Developer Tool,Web Application,AI/ML Platform,No,Category or domain of the representative project.
+project_description,object,"Built an end-to-end NumPy application featuring automated validation, clean UI workflows, and structured reporting.","Built an end-to-end CSS application featuring automated validation, clean UI workflows, and structured reporting.","Built an end-to-end JavaScript application featuring automated validation, clean UI workflows, and structured reporting.",No,Concise technical summary of the project.
+education_institution,object,VIT Vellore,NIT Kurukshetra,AKTU Lucknow,No,College or university name.
+education_degree,object,M.Tech,BCA,MCA,No,"Academic degree title (e.g., B.Tech, MCA, MBA)."
+education_field,object,Data Science,Software Engineering,Information Technology,No,Field of study or specialization.
+education_gpa,object,7.41/10,9.06/10,7.55/10,No,"Academic GPA string formatted out of 10 (e.g., 8.45/10)."
+graduation_date,int64,2026,2025,2019,No,"Graduation year as integer (e.g., 2025)."

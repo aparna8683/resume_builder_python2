@@ -1,0 +1,38 @@
+{
+    "project_id": "P_101",
+    "project_title": "Resume Builder: AI-Assisted Resume Creation and Management Platform (Python)",
+    "metrics": {
+        "records": 500,
+        "columns": 28,
+        "unique_resume_ids": 500,
+        "unique_user_ids": 500,
+        "null_cells_in_original_fields": 0,
+        "private_resumes": 403,
+        "public_resumes": 97,
+        "average_skills_per_resume": 8.01,
+        "total_skill_mentions": 4004,
+        "average_summary_words": 18.53,
+        "gpa_mean": 8.17,
+        "gpa_median": 8.16,
+        "experience_duration_mean_months": 31.05,
+        "experience_duration_median_months": 27.0
+    },
+    "schema_validation": {
+        "row_count": 500,
+        "column_count": 28,
+        "missing_required_columns": [],
+        "unexpected_columns": [],
+        "dictionary_fields_missing": [],
+        "duplicate_resume_ids": 0,
+        "duplicate_user_ids": 0,
+        "invalid_is_public_values": [],
+        "invalid_experience_is_current_values": []
+    },
+    "cleaning_summary": {
+        "missing_cells_before_cleaning": 0,
+        "missing_cells_after_cleaning": 0,
+        "rows_before": 500,
+        "rows_after": 500,
+        "note": "No rows were dropped and no missing resume content was imputed."
+    }
+}
